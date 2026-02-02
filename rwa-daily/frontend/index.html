@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RWA Daily | 실물자산 토큰화 뉴스</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a24;
+            --bg-hover: #22222e;
+            --text-primary: #f5f5f7;
+            --text-secondary: #a0a0b0;
+            --text-muted: #6b6b7a;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --border-color: #2a2a3a;
+            --gradient-1: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .logo span { font-weight: 400; opacity: 0.7; }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-red);
+        }
+
+        .status-dot.connected { background: var(--accent-green); }
+
+        .utc-time {
+            background: var(--bg-card);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .hero { padding: 60px 0 40px; text-align: center; }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-sub {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 40px;
+            padding: 40px 0;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        .calendar-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .calendar-title { font-size: 1.2rem; font-weight: 600; }
+
+        .calendar-nav { display: flex; gap: 8px; }
+
+        .calendar-nav button {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .calendar-nav button:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-blue);
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 8px 0;
+        }
+
+        .weekday:first-child { color: var(--accent-red); }
+        .weekday:last-child { color: var(--accent-blue); }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: default;
+            color: var(--text-muted);
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .calendar-day.other-month { opacity: 0.3; }
+        .calendar-day.has-news {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .calendar-day.has-news:hover {
+            background: var(--accent-blue);
+            color: white;
+            transform: scale(1.05);
+        }
+        .calendar-day.has-news::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-green);
+            border-radius: 50%;
+        }
+        .calendar-day.today { border: 2px solid var(--accent-blue); }
+        .calendar-day.selected { background: var(--gradient-1); color: white; }
+        .calendar-day.sunday { color: var(--accent-red); }
+        .calendar-day.saturday { color: var(--accent-blue); }
+
+        .news-content { min-height: 600px; }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 0;
+            color: var(--text-secondary);
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error-message {
+            text-align: center;
+            padding: 40px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--accent-red);
+            border-radius: 12px;
+            color: var(--accent-red);
+        }
+
+        .news-date-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .news-date { font-size: 1.8rem; font-weight: 700; }
+        .news-day {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        .no-news { text-align: center; padding: 80px 0; }
+        .no-news-icon { font-size: 4rem; margin-bottom: 16px; }
+        .no-news-text { font-size: 1.1rem; color: var(--text-secondary); }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--gradient-1);
+            border-radius: 2px;
+        }
+
+        .summary-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 40px;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-grid { display: grid; gap: 16px; }
+
+        .summary-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        .summary-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            min-width: 30px;
+        }
+
+        .summary-text { font-size: 0.95rem; }
+
+        .news-section { margin-bottom: 48px; }
+
+        .news-category {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .category-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--bg-primary);
+            background: var(--gradient-1);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .category-title { font-size: 1.25rem; font-weight: 700; }
+
+        .news-list { display: flex; flex-direction: column; gap: 20px; }
+
+        .news-item {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .news-item:hover {
+            border-color: var(--accent-blue);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.1);
+        }
+
+        .news-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; }
+        .news-title a { color: var(--text-primary); text-decoration: none; }
+        .news-title a:hover { color: var(--accent-blue); }
+        .news-detail { font-size: 0.95rem; color: var(--text-secondary); }
+
+        .news-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .news-tag { font-size: 0.75rem; padding: 4px 10px; border-radius: 12px; font-weight: 500; }
+        .tag-global { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
+        .tag-korea { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+        .tag-regulation { background: rgba(245, 158, 11, 0.15); color: var(--accent-orange); }
+        .tag-tech { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
+
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid var(--border-color);
+            margin-top: 60px;
+        }
+
+        .footer-text { font-size: 0.85rem; color: var(--text-muted); }
+        .footer-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 1.8rem; }
+            .calendar-section { position: relative; top: 0; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo" onclick="goToToday()">RWA<span>Daily</span></div>
+                <div class="header-status">
+                    <div class="api-status">
+                        <span class="status-dot" id="statusDot"></span>
+                        <span id="statusText">연결 중...</span>
+                    </div>
+                    <div class="utc-time" id="utcTime">UTC+0 00:00:00</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1 class="hero-title">RWA Daily News</h1>
+            <p class="hero-sub">실물자산 토큰화 시장의 최신 뉴스를 매일 UTC+0 기준으로 자동 업데이트합니다.</p>
+        </section>
+
+        <div class="main-layout">
+            <div class="news-content" id="newsContent">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>뉴스를 불러오는 중...</p>
+                </div>
+            </div>
+
+            <aside class="calendar-section">
+                <div class="calendar-header">
+                    <h3 class="calendar-title" id="calendarTitle">2026년 2월</h3>
+                    <div class="calendar-nav">
+                        <button onclick="changeMonth(-1)">‹</button>
+                        <button onclick="changeMonth(1)">›</button>
+                    </div>
+                </div>
+                <div class="calendar-weekdays">
+                    <span class="weekday">일</span>
+                    <span class="weekday">월</span>
+                    <span class="weekday">화</span>
+                    <span class="weekday">수</span>
+                    <span class="weekday">목</span>
+                    <span class="weekday">금</span>
+                    <span class="weekday">토</span>
+                </div>
+                <div class="calendar-days" id="calendarDays"></div>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p class="footer-logo">RWA Daily</p>
+            <p class="footer-text">실물자산 토큰화 뉴스의 모든 것 | 매일 UTC+0 00:00 자동 업데이트</p>
+        </div>
+    </footer>
+
+    <script>
+        // API 베이스 URL
+        const API_BASE = window.location.origin + '/api';
+        
+        // 상태
+        let currentYear = new Date().getUTCFullYear();
+        let currentMonth = new Date().getUTCMonth() + 1;
+        let selectedDate = new Date().toISOString().split('T')[0];
+        let newsCalendar = {};
+
+        // UTC 시간 업데이트
+        function updateUTCTime() {
+            const now = new Date();
+            const utcTime = now.toUTCString().split(' ')[4];
+            document.getElementById('utcTime').textContent = `UTC+0 ${utcTime}`;
+        }
+        setInterval(updateUTCTime, 1000);
+        updateUTCTime();
+
+        // API 연결 상태 확인
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                document.getElementById('statusDot').classList.add('connected');
+                document.getElementById('statusText').textContent = 'API 연결됨';
+                return true;
+            } catch (error) {
+                document.getElementById('statusDot').classList.remove('connected');
+                document.getElementById('statusText').textContent = 'API 오프라인';
+                return false;
+            }
+        }
+
+        // 캘린더 데이터 로드
+        async function loadCalendarData() {
+            try {
+                const response = await fetch(`${API_BASE}/news`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    newsCalendar = data.calendar;
+                    generateCalendar();
+                }
+            } catch (error) {
+                console.error('Failed to load calendar data:', error);
+            }
+        }
+
+        // 캘린더 생성
+        function generateCalendar() {
+            const calendarDays = document.getElementById('calendarDays');
+            const calendarTitle = document.getElementById('calendarTitle');
+            
+            calendarTitle.textContent = `${currentYear}년 ${currentMonth}월`;
+            
+            const firstDay = new Date(currentYear, currentMonth - 1, 1);
+            const lastDay = new Date(currentYear, currentMonth, 0);
+            const startingDay = firstDay.getDay();
+            const totalDays = lastDay.getDate();
+            const prevLastDay = new Date(currentYear, currentMonth - 1, 0).getDate();
+            
+            const today = new Date();
+            const todayStr = `${today.getUTCFullYear()}-${String(today.getUTCMonth() + 1).padStart(2, '0')}-${String(today.getUTCDate()).padStart(2, '0')}`;
+            
+            let html = '';
+            
+            for (let i = startingDay - 1; i >= 0; i--) {
+                html += `<div class="calendar-day other-month">${prevLastDay - i}</div>`;
+            }
+            
+            for (let day = 1; day <= totalDays; day++) {
+                const dateStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayOfWeek = new Date(currentYear, currentMonth - 1, day).getDay();
+                
+                let classes = ['calendar-day'];
+                if (dayOfWeek === 0) classes.push('sunday');
+                if (dayOfWeek === 6) classes.push('saturday');
+                if (dateStr === todayStr) classes.push('today');
+                if (dateStr === selectedDate) classes.push('selected');
+                if (newsCalendar[dateStr]?.exists) classes.push('has-news');
+                
+                const onclick = newsCalendar[dateStr]?.exists ? `onclick="selectDate('${dateStr}')"` : '';
+                html += `<div class="${classes.join(' ')}" ${onclick}>${day}</div>`;
+            }
+            
+            const remainingDays = 42 - (startingDay + totalDays);
+            for (let day = 1; day <= remainingDays; day++) {
+                html += `<div class="calendar-day other-month">${day}</div>`;
+            }
+            
+            calendarDays.innerHTML = html;
+        }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 12) { currentMonth = 1; currentYear++; }
+            else if (currentMonth < 1) { currentMonth = 12; currentYear--; }
+            generateCalendar();
+        }
+
+        function selectDate(dateStr) {
+            selectedDate = dateStr;
+            generateCalendar();
+            loadNews(dateStr);
+        }
+
+        function goToToday() {
+            const today = new Date();
+            currentYear = today.getUTCFullYear();
+            currentMonth = today.getUTCMonth() + 1;
+            selectedDate = today.toISOString().split('T')[0];
+            generateCalendar();
+            loadNews(selectedDate);
+        }
+
+        // 뉴스 로드
+        async function loadNews(dateStr) {
+            const newsContent = document.getElementById('newsContent');
+            
+            newsContent.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>뉴스를 불러오는 중...</p>
+                </div>
+            `;
+            
+            try {
+                const response = await fetch(`${API_BASE}/news/${dateStr}`);
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to load news');
+                }
+                
+                if (!result.exists) {
+                    renderNoNews(dateStr);
+                    return;
+                }
+                
+                renderNews(dateStr, result.data.data);
+                
+            } catch (error) {
+                console.error('Failed to load news:', error);
+                newsContent.innerHTML = `
+                    <div class="error-message">
+                        <p>뉴스를 불러오는데 실패했습니다.</p>
+                        <p style="font-size: 0.9rem; margin-top: 8px;">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderNoNews(dateStr) {
+            const [year, month, day] = dateStr.split('-');
+            const date = new Date(year, month - 1, day);
+            const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+            
+            document.getElementById('newsContent').innerHTML = `
+                <div class="news-date-header">
+                    <h2 class="news-date">${year}년 ${parseInt(month)}월 ${parseInt(day)}일</h2>
+                    <span class="news-day">${dayNames[date.getDay()]}요일</span>
+                </div>
+                <div class="no-news">
+                    <div class="no-news-icon">📭</div>
+                    <p class="no-news-text">해당 날짜의 뉴스가 없습니다</p>
+                </div>
+            `;
+        }
+
+        function renderNews(dateStr, data) {
+            const [year, month, day] = dateStr.split('-');
+            const date = new Date(year, month - 1, day);
+            const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+            
+            let html = `
+                <div class="news-date-header">
+                    <h2 class="news-date">${year}년 ${parseInt(month)}월 ${parseInt(day)}일</h2>
+                    <span class="news-day">${dayNames[date.getDay()]}요일</span>
+                </div>
+                
+                <section class="hero" style="padding: 40px 0 30px; text-align: left;">
+                    <h1 class="hero-title" style="font-size: 1.8rem;">${data.greeting || '안녕하세요! 👋'}</h1>
+                    <p class="hero-sub" style="margin: 0; max-width: 100%;">${data.greetingSub || ''}</p>
+                </section>
+            `;
+            
+            if (data.summaryPoints?.length > 0) {
+                html += `
+                    <section class="summary-section">
+                        <h2 class="section-title">Summary</h2>
+                        <div class="summary-grid">
+                            ${data.summaryPoints.map((item, i) => `
+                                <div class="summary-item">
+                                    <span class="summary-number">0${i + 1}</span>
+                                    <p class="summary-text">${typeof item === 'string' ? item : item.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+            }
+            
+            if (data.sections?.length > 0) {
+                data.sections.forEach(section => {
+                    html += `
+                        <section class="news-section">
+                            <div class="news-category">
+                                <span class="category-number">${section.number}</span>
+                                <h3 class="category-title">${section.title}</h3>
+                            </div>
+                            <div class="news-list">
+                                ${section.news.map(news => `
+                                    <article class="news-item">
+                                        <h4 class="news-title">
+                                            <a href="${news.link}" target="_blank">${news.title}</a>
+                                        </h4>
+                                        <p class="news-detail">${news.detail}</p>
+                                        <div class="news-meta">
+                                            <span class="news-tag ${news.tagClass}">${news.tag}</span>
+                                        </div>
+                                    </article>
+                                `).join('')}
+                            </div>
+                        </section>
+                    `;
+                });
+            }
+            
+            document.getElementById('newsContent').innerHTML = html;
+        }
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkApiStatus();
+            await loadCalendarData();
+            await loadNews(selectedDate);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # RWA Daily 백엔드 서버
+  rwa-daily:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rwa-daily-server
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - ADMIN_KEY=${ADMIN_KEY}
+      - DATA_PATH=/app/data
+      - LOG_LEVEL=info
+    volumes:
+      - ./data:/app/data
+      - ./frontend:/app/frontend:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - rwa-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Nginx 리버스 프록시 (선택사항)
+  nginx:
+    image: nginx:alpine
+    container_name: rwa-daily-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - rwa-daily
+    networks:
+      - rwa-network
+    profiles:
+      - production
+
+networks:
+  rwa-network:
+    driver: bridge
+
+volumes:
+  data:
