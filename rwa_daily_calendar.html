@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RWA Daily | 실물자산 토큰화 뉴스</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a24;
+            --bg-hover: #22222e;
+            --text-primary: #f5f5f7;
+            --text-secondary: #a0a0b0;
+            --text-muted: #6b6b7a;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --border-color: #2a2a3a;
+            --gradient-1: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --gradient-2: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+        }
+
+        .logo span { font-weight: 400; opacity: 0.7; }
+
+        .utc-time {
+            background: var(--bg-card);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .utc-time::before { content: '🌐'; }
+
+        .hero { padding: 60px 0 40px; text-align: center; }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 32px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 40px;
+            padding: 40px 0;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        .calendar-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .calendar-title { font-size: 1.2rem; font-weight: 600; }
+
+        .calendar-nav { display: flex; gap: 8px; }
+
+        .calendar-nav button {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .calendar-nav button:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-blue);
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 8px 0;
+        }
+
+        .weekday:first-child { color: var(--accent-red); }
+        .weekday:last-child { color: var(--accent-blue); }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: default;
+            color: var(--text-muted);
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .calendar-day.other-month { color: var(--text-muted); opacity: 0.3; }
+
+        .calendar-day.has-news {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .calendar-day.has-news:hover {
+            background: var(--accent-blue);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .calendar-day.has-news::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-green);
+            border-radius: 50%;
+        }
+
+        .calendar-day.today { border: 2px solid var(--accent-blue); }
+        .calendar-day.selected { background: var(--gradient-1); color: white; }
+        .calendar-day.sunday { color: var(--accent-red); }
+        .calendar-day.saturday { color: var(--accent-blue); }
+
+        .calendar-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .legend-dot.news { background: var(--accent-green); }
+        .legend-dot.today { border: 2px solid var(--accent-blue); }
+
+        .news-content { min-height: 600px; }
+
+        .news-date-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .news-date { font-size: 1.8rem; font-weight: 700; }
+
+        .news-day {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        .no-news { text-align: center; padding: 80px 0; }
+        .no-news-icon { font-size: 4rem; margin-bottom: 16px; }
+        .no-news-text { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 8px; }
+        .no-news-sub { font-size: 0.9rem; color: var(--text-muted); }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--gradient-1);
+            border-radius: 2px;
+        }
+
+        .summary-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 40px;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-grid { display: grid; gap: 16px; }
+
+        .summary-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border-left: 3px solid var(--accent-blue);
+            transition: all 0.2s ease;
+        }
+
+        .summary-item:hover { background: var(--bg-hover); transform: translateX(4px); }
+
+        .summary-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            min-width: 30px;
+        }
+
+        .summary-text { font-size: 0.95rem; color: var(--text-primary); }
+
+        .news-section { margin-bottom: 48px; }
+
+        .news-category {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .category-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--bg-primary);
+            background: var(--gradient-1);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .category-title { font-size: 1.25rem; font-weight: 700; }
+
+        .news-list { display: flex; flex-direction: column; gap: 20px; }
+
+        .news-item {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .news-item:hover {
+            border-color: var(--accent-blue);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.1);
+        }
+
+        .news-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; line-height: 1.5; }
+        .news-title a { color: var(--text-primary); text-decoration: none; transition: color 0.2s ease; }
+        .news-title a:hover { color: var(--accent-blue); }
+
+        .news-detail { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.7; }
+
+        .news-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .news-tag { font-size: 0.75rem; padding: 4px 10px; border-radius: 12px; font-weight: 500; }
+        .tag-global { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
+        .tag-korea { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+        .tag-regulation { background: rgba(245, 158, 11, 0.15); color: var(--accent-orange); }
+        .tag-tech { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
+
+        .other-news {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 40px;
+        }
+
+        .other-news-list { display: flex; flex-direction: column; gap: 16px; }
+
+        .other-news-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .other-news-item:hover { background: var(--bg-hover); }
+
+        .other-news-title { font-size: 0.95rem; font-weight: 500; flex: 1; }
+        .other-news-title a { color: var(--text-primary); text-decoration: none; }
+        .other-news-title a:hover { color: var(--accent-blue); }
+        .other-news-summary { font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; }
+
+        .reference {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .reference-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .reference-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .reference-link {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 6px 12px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .reference-link:hover { background: var(--bg-hover); color: var(--accent-blue); }
+
+        .update-info {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .update-info-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-green);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .update-info-text { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; }
+
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid var(--border-color);
+            margin-top: 60px;
+        }
+
+        .footer-text { font-size: 0.85rem; color: var(--text-muted); }
+
+        .footer-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 1.8rem; }
+            .calendar-section { position: relative; top: 0; }
+            .main-layout { gap: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo" onclick="goToToday()">RWA<span>Daily</span></div>
+                <div class="utc-time" id="utcTime">UTC+0 00:00:00</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1 class="hero-title">RWA Daily News</h1>
+            <p class="hero-sub">실물자산 토큰화 시장의 최신 뉴스를 매일 UTC+0 기준으로 업데이트합니다.<br>캘린더에서 날짜를 선택하여 해당 일자의 뉴스를 확인하세요.</p>
+        </section>
+
+        <div class="main-layout">
+            <div class="news-content" id="newsContent"></div>
+
+            <aside class="calendar-section">
+                <div class="calendar-header">
+                    <h3 class="calendar-title" id="calendarTitle">2026년 2월</h3>
+                    <div class="calendar-nav">
+                        <button onclick="changeMonth(-1)">‹</button>
+                        <button onclick="changeMonth(1)">›</button>
+                    </div>
+                </div>
+                <div class="calendar-weekdays">
+                    <span class="weekday">일</span>
+                    <span class="weekday">월</span>
+                    <span class="weekday">화</span>
+                    <span class="weekday">수</span>
+                    <span class="weekday">목</span>
+                    <span class="weekday">금</span>
+                    <span class="weekday">토</span>
+                </div>
+                <div class="calendar-days" id="calendarDays"></div>
+                <div class="calendar-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot news"></span>
+                        <span>뉴스 있음</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot today"></span>
+                        <span>오늘</span>
+                    </div>
+                </div>
+
+                <div class="update-info">
+                    <div class="update-info-title">🔄 업데이트 안내</div>
+                    <p class="update-info-text">
+                        뉴스는 매일 <strong>UTC+0 00:00</strong>에 업데이트됩니다.<br>
+                        한국 시간 기준 오전 9시에 새로운 뉴스를 확인하실 수 있습니다.
+                    </p>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p class="footer-logo">RWA Daily</p>
+            <p class="footer-text">실물자산 토큰화 뉴스의 모든 것 | © 2026 All Rights Reserved</p>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================
+        // 뉴스 데이터베이스 - 2026년 1월~2월
+        // ============================================
+        const newsDatabase = {
+            // 2026년 1월 1일
+            '2026-01-01': {
+                exists: true,
+                data: {
+                    greeting: "새해 복 많이 받으세요! 🎉",
+                    greetingSub: "2026년 새해 첫날, RWA 시장의 주요 현황과 전망을 정리해 드립니다.",
+                    summary: [
+                        { text: "<strong>솔라나 RWA 생태계</strong>, 8억 7,300만 달러로 사상 최고치 달성 (2025년 대비 325% 성장)" },
+                        { text: "<strong>글로벌 RWA 시장</strong>, 스테이블코인 제외 약 190억 달러 규모 돌파" },
+                        { text: "<strong>이더리움</strong>, 전체 RWA 시장의 65% 점유율로 1위 유지" },
+                        { text: "<strong>토큰화 미국 국채</strong>, 87억 달러로 전체 RWA의 45% 차지" },
+                        { text: "<strong>2026년 전망</strong>: 기관 자본 유입 가속화 및 규제 명확화 기대" }
+                    ],
+                    sections: [
+                        {
+                            number: 1,
+                            title: "2026년 RWA 시장 현황",
+                            news: [
+                                {
+                                    title: "솔라나 RWA 생태계, 8억 7,300만 달러 사상 최고치 기록",
+                                    link: "https://coinedition.com/solana-rwa-ecosystem-hits-873m-all-time-high-with-325-growth-throughout-2025/",
+                                    detail: "솔라나의 실물자산 생태계가 2026년 1월 초 8억 7,300만 달러로 사상 최고치를 달성했다. 이는 2025년 초 약 2억 달러에서 325% 성장한 수치로, 솔라나는 토큰화 자산 가치 기준 세계 3위 블록체인으로 자리매김했다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                },
+                                {
+                                    title: "글로벌 토큰화 RWA 시장, 190억 달러 돌파",
+                                    link: "https://app.rwa.xyz/",
+                                    detail: "RWA.xyz 데이터에 따르면 2026년 1월 기준 글로벌 토큰화 RWA 시장은 스테이블코인 제외 약 190억 달러, 스테이블코인 포함 시 4,340억 달러 규모에 달한다. 이더리움이 123억 달러(65.26%)로 1위를 유지하고 있다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                }
+                            ]
+                        },
+                        {
+                            number: 2,
+                            title: "2026년 RWA 시장 전망",
+                            news: [
+                                {
+                                    title: "Zodia Custody: 2026년 토큰화 RWA 활용 사례 대폭 확대 전망",
+                                    link: "https://www.finews.asia/finance/44512-zodia-custody-digital-assets-tokenizaton-rwa-deborah-algeo-apac",
+                                    detail: "Zodia Custody의 Deborah Algeo는 2026년 토큰화 RWA가 담보 대출, 결제, 정산 등 더 많은 활용 사례로 확장될 것이라고 전망했다. 규제 명확화와 기관 채택 증가가 성장 동력이 될 것으로 예상된다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                },
+                                {
+                                    title: "a16z crypto: 2026년 토큰화의 8가지 핵심 트렌드 발표",
+                                    link: "https://a16zcrypto.substack.com/p/8-big-ideas-for-2026-and-more-trends",
+                                    detail: "a16z crypto는 2026년 핵심 트렌드로 스테이블코인 성장, RWA 토큰화 확대, AI와 블록체인 융합 등을 제시했다. 특히 TradFi 기관들이 스테이블코인과 토큰화 상품을 적극 도입할 것으로 전망했다.",
+                                    tag: "기술",
+                                    tagClass: "tag-tech"
+                                }
+                            ],
+                            reference: {
+                                title: "Reference",
+                                links: [
+                                    { name: "RWA.xyz", url: "https://app.rwa.xyz/" },
+                                    { name: "a16z crypto", url: "https://a16zcrypto.substack.com/" }
+                                ]
+                            }
+                        }
+                    ],
+                    otherNews: [
+                        {
+                            title: "McKinsey: 2030년 RWA 토큰화 시장 2조 달러 전망",
+                            link: "https://www.fool.com/investing/2026/01/08/4-industries-real-world-asset-tokenization-could-t/",
+                            summary: "맥킨지는 RWA 토큰화 시장이 2030년까지 2조 달러 규모로 성장할 것으로 전망했다."
+                        },
+                        {
+                            title: "Standard Chartered CEO: 대부분의 거래가 블록체인에서 정산될 것",
+                            link: "https://www.fool.com/investing/2026/01/08/4-industries-real-world-asset-tokenization-could-t/",
+                            summary: "Standard Chartered의 Bill Winters CEO는 향후 대부분의 거래가 블록체인에서 정산될 것이라고 예측했다."
+                        }
+                    ]
+                }
+            },
+
+            // 2026년 1월 8일
+            '2026-01-08': {
+                exists: true,
+                data: {
+                    greeting: "안녕하세요! 👋",
+                    greetingSub: "2026년 RWA 토큰화가 변화시킬 4대 산업에 대한 분석을 정리해 드립니다.",
+                    summary: [
+                        { text: "<strong>토큰화 미국 국채</strong>, 87억 달러로 전체 RWA의 45% 점유" },
+                        { text: "<strong>SEC</strong>, DTC에 토큰화 서비스 3년 시범 운영 무조치 서한 발급" },
+                        { text: "<strong>나스닥</strong>, 토큰화 자산 거래 승인을 위해 SEC에 신청서 제출" },
+                        { text: "<strong>Robinhood</strong>, 유럽 고객 대상 토큰화 주식 서비스 출시" },
+                        { text: "<strong>Coinbase</strong>, 2025년 말 미국 투자자 대상 토큰화 주식 출시" }
+                    ],
+                    sections: [
+                        {
+                            number: 1,
+                            title: "RWA 토큰화가 변화시킬 4대 산업",
+                            news: [
+                                {
+                                    title: "토큰화 미국 국채: 87억 달러로 RWA 시장의 핵심 자산 부상",
+                                    link: "https://www.fool.com/investing/2026/01/08/4-industries-real-world-asset-tokenization-could-t/",
+                                    detail: "RWA.xyz 데이터에 따르면 토큰화 미국 국채는 약 87억 달러로 전체 194억 달러 RWA 시장의 45%를 차지한다. 스마트 컨트랙트를 통한 이자 지급 자동화와 즉시 결제가 기존 비효율적인 시스템을 개선하고 있다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                },
+                                {
+                                    title: "SEC, DTC 토큰화 서비스 시범 운영 승인",
+                                    link: "https://www.fool.com/investing/2026/01/08/4-industries-real-world-asset-tokenization-could-t/",
+                                    detail: "SEC는 2025년 12월 증권산업 청산·결제 서비스를 담당하는 DTC(Depository Trust Company)에 토큰화 서비스 3년 시범 운영을 허용하는 무조치 서한을 발급했다. 이는 온체인 시장으로의 전환을 위한 중요한 진전이다.",
+                                    tag: "규제",
+                                    tagClass: "tag-regulation"
+                                },
+                                {
+                                    title: "Robinhood·Coinbase, 토큰화 주식 서비스 확대",
+                                    link: "https://www.fool.com/investing/2026/01/08/4-industries-real-world-asset-tokenization-could-t/",
+                                    detail: "Robinhood는 2025년 여름 유럽 고객 대상 토큰화 주식을 출시했으며, 비상장 기업 주식 거래 가능성을 강조했다. Coinbase도 2025년 말 미국 투자자 대상 토큰화 주식을 출시했다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                }
+                            ]
+                        },
+                        {
+                            number: 2,
+                            title: "기관 참여 확대",
+                            news: [
+                                {
+                                    title: "BlackRock, Franklin Templeton, JPMorgan 등 토큰화 펀드 출시",
+                                    link: "https://www.fool.com/investing/2026/01/08/4-industries-real-world-asset-tokenization-could-t/",
+                                    detail: "블랙록, 프랭클린 템플턴, JP모건 등 주요 금융기관이 토큰화 펀드를 출시했다. 스테이블코인 사용 급증과 함께 이들이 블록체인 정산의 전환점이 될 것으로 전망된다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                }
+                            ],
+                            reference: {
+                                title: "Reference",
+                                links: [
+                                    { name: "The Motley Fool", url: "https://www.fool.com/" }
+                                ]
+                            }
+                        }
+                    ],
+                    otherNews: []
+                }
+            },
+
+            // 2026년 1월 15일
+            '2026-01-15': {
+                exists: true,
+                data: {
+                    greeting: "속보! 🚨",
+                    greetingSub: "한국 토큰증권(STO) 제도화를 위한 자본시장법·전자증권법 개정안이 국회 본회의를 통과했습니다.",
+                    summary: [
+                        { text: "<strong>토큰증권법</strong>, 국회 본회의 통과 (자본시장법·전자증권법 개정안)" },
+                        { text: "<strong>2030년 시장 규모</strong>, 보스턴컨설팅그룹 367조 원 전망" },
+                        { text: "<strong>발행·유통 분리 원칙</strong> 확립으로 투자자 보호 강화" },
+                        { text: "<strong>금융위</strong>, 2월 토큰증권 협의체 출범 예정" },
+                        { text: "<strong>시행 시기</strong>: 공포 후 1년, 2027년 1월부터 시행" }
+                    ],
+                    sections: [
+                        {
+                            number: 1,
+                            title: "토큰증권법 국회 통과",
+                            news: [
+                                {
+                                    title: "토큰증권(STO) 제도화 법안, 국회 본회의 최종 통과",
+                                    link: "https://www.venturesquare.net/1033323",
+                                    detail: "2026년 1월 15일 국회 본회의에서 토큰증권 제도화를 핵심으로 하는 자본시장법 및 전자증권법 개정안이 가결됐다. 2023년 7월 금융당국 가이드라인 발표 후 약 3년 만의 결실이다.",
+                                    tag: "국내",
+                                    tagClass: "tag-korea"
+                                },
+                                {
+                                    title: "분산원장 기반 증권 발행 허용, 디지털 자산 시대 개막",
+                                    link: "https://www.seoul.co.kr/news/economy/finance/2026/01/15/20260115500181",
+                                    detail: "개정안의 핵심은 블록체인 기반 분산원장 기술(DLT)을 법적 효력이 있는 증권 기록 방식으로 인정한 것이다. 기존 전자증권법이 중앙집중식 계좌부만 허용했던 것과 달리 분산원장을 통한 증권 발행이 가능해졌다.",
+                                    tag: "국내",
+                                    tagClass: "tag-korea"
+                                }
+                            ]
+                        },
+                        {
+                            number: 2,
+                            title: "시장 전망 및 업계 반응",
+                            news: [
+                                {
+                                    title: "2030년 367조 원 시장 전망, 증권사 선점 경쟁 치열",
+                                    link: "https://v.daum.net/v/20260115161203779",
+                                    detail: "보스턴컨설팅그룹(BCG)은 국내 토큰증권 시장이 2030년까지 367조 원 규모로 성장할 것으로 전망했다. 이는 GDP의 약 14.5%에 달하는 수치다. 미래에셋, 한국투자, NH투자증권 등 주요 증권사들이 '1호 토큰증권' 타이틀을 두고 경쟁 중이다.",
+                                    tag: "국내",
+                                    tagClass: "tag-korea"
+                                },
+                                {
+                                    title: "신범준 협의회장: 법 시행 즉시 시장 활성화 가능",
+                                    link: "https://www.opinionnews.co.kr/news/articleView.html?idxno=131822",
+                                    detail: "신범준 한국핀테크산업협회 토큰증권협의회장은 '업계의 오랜 숙원이었던 법적 불확실성이 해소됐다'며 '민간 기업들은 이미 기술적, 제도적 준비를 마친 상태로 법 시행 즉시 시장 활성화가 가능할 것'이라고 강조했다.",
+                                    tag: "국내",
+                                    tagClass: "tag-korea"
+                                }
+                            ],
+                            reference: {
+                                title: "Reference",
+                                links: [
+                                    { name: "매일경제", url: "https://www.mk.co.kr/" },
+                                    { name: "서울신문", url: "https://www.seoul.co.kr/" }
+                                ]
+                            }
+                        },
+                        {
+                            number: 3,
+                            title: "향후 일정",
+                            news: [
+                                {
+                                    title: "금융위, 2월 토큰증권 협의체 출범 예정",
+                                    link: "https://www.lawtimes.co.kr/LawFirm-NewsLetter/215101",
+                                    detail: "금융위원회는 금융감독원, 한국예탁결제원, 금융투자협회, 금투·핀테크 업권 등이 참여하는 '토큰증권 협의체'를 구성해 분산원장 기반 증권 계좌관리 인프라 구축과 투자자 보호 장치 마련을 논의할 계획이다. 법안은 공포 후 1년이 경과한 2027년 1월부터 시행된다.",
+                                    tag: "규제",
+                                    tagClass: "tag-regulation"
+                                }
+                            ]
+                        }
+                    ],
+                    otherNews: [
+                        {
+                            title: "미래에셋, NFI 통해 자체 STO 메인넷 개발 완료",
+                            link: "https://www.venturesquare.net/1033323",
+                            summary: "미래에셋증권은 하나금융그룹, SK텔레콤과 넥스트파이낸스이니셔티브(NFI)를 통해 자체 STO 메인넷 개발을 완료했다."
+                        },
+                        {
+                            title: "신한투자증권-SK증권, 펄스(PULSE) 프로젝트 추진",
+                            link: "https://www.venturesquare.net/1033323",
+                            summary: "신한투자증권이 SK증권과 함께 토큰증권 인프라 펄스(PULSE) 프로젝트를 추진 중이다."
+                        },
+                        {
+                            title: "한국예탁결제원, 토큰증권 총량 관리 시스템 완성",
+                            link: "https://www.venturesquare.net/1033323",
+                            summary: "한국예탁결제원이 토큰증권 총량 관리 시스템을 중심으로 테스트베드 플랫폼을 완성했다."
+                        }
+                    ]
+                }
+            },
+
+            // 2026년 1월 29일
+            '2026-01-29': {
+                exists: true,
+                data: {
+                    greeting: "안녕하세요! 👋",
+                    greetingSub: "조각투자 거래소 예비인가 발표가 또다시 미뤄지면서 STO 업계가 긴장하고 있습니다.",
+                    summary: [
+                        { text: "<strong>조각투자 거래소</strong> 예비인가 발표 재차 연기" },
+                        { text: "<strong>금융위</strong>, 28일 정례회의에서 관련 안건 미상정" },
+                        { text: "<strong>한국 암호화폐 규제</strong> 현황 점검 리포트 발표" },
+                        { text: "<strong>넥스트레이드·한국거래소</strong>, 예비인가 심사 최고점 획득" },
+                        { text: "<strong>시장 전망</strong>: 설 연휴 이후 결정 가능성 제기" }
+                    ],
+                    sections: [
+                        {
+                            number: 1,
+                            title: "조각투자 거래소 예비인가 지연",
+                            news: [
+                                {
+                                    title: "금융위, 조각투자 거래소 예비인가 또 미뤄…STO 업계 좌불안석",
+                                    link: "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=05133206645322640",
+                                    detail: "금융위원회가 조각투자 장외거래소 예비인가 발표를 또다시 미루면서 STO 시장 출범 일정이 지연되고 있다. 28일 정례회의에서도 관련 안건은 상정되지 않았으며, 업계에서는 설 연휴 이후로 넘어갈 가능성이 크다는 관측이 나온다.",
+                                    tag: "국내",
+                                    tagClass: "tag-korea"
+                                },
+                                {
+                                    title: "카사코리아·펀블, 한국거래소 컨소시엄 참여 중",
+                                    link: "https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=05133206645322640",
+                                    detail: "카사코리아와 펀블은 한국거래소 컨소시엄에, 뮤직카우는 넥스트레이드 컨소시엄에 각각 참여하고 있다. 승인 지연이 길어질 경우 이들 기업의 사업 추진 일정에도 차질이 불가피하다는 전망이 나온다.",
+                                    tag: "국내",
+                                    tagClass: "tag-korea"
+                                }
+                            ]
+                        },
+                        {
+                            number: 2,
+                            title: "한국 암호화폐 규제 현황",
+                            news: [
+                                {
+                                    title: "타이거리서치: 2026년 한국 암호화폐 시장 규제 현황 점검",
+                                    link: "https://www.hankyung.com/amp/202601290502O",
+                                    detail: "타이거리서치 리포트에 따르면 STO 개정안은 통과됐으나 실제 사업자는 미정 상태다. 넥스트레이드와 한국거래소가 예비인가 심사에서 최고점을 획득했으나, 기존 사업자 루센트블록의 이의제기로 인가 절차에 논란이 있다.",
+                                    tag: "규제",
+                                    tagClass: "tag-regulation"
+                                },
+                                {
+                                    title: "원화 스테이블코인, 금융위-한은 간 이견으로 난항",
+                                    link: "https://www.hankyung.com/amp/202601290502O",
+                                    detail: "원화 스테이블코인 이슈가 가장 첨예한 논쟁 중 하나다. 금융위는 핀테크 참여를 허용하는 산업 정책 관점을, 한은은 은행 51% 컨소시엄을 주장하는 통화 안정 관점을 고수하며 대립 중이다.",
+                                    tag: "규제",
+                                    tagClass: "tag-regulation"
+                                }
+                            ],
+                            reference: {
+                                title: "Reference",
+                                links: [
+                                    { name: "이데일리", url: "https://edaily.co.kr/" },
+                                    { name: "한국경제", url: "https://www.hankyung.com/" }
+                                ]
+                            }
+                        }
+                    ],
+                    otherNews: [
+                        {
+                            title: "가상자산 과세, 2027년 1월 시행 확정",
+                            link: "https://www.hankyung.com/amp/202601290502O",
+                            summary: "개인 가상자산 거래 과세는 수년간 지연되었으나 2027년 정상적으로 도입 예정이다."
+                        },
+                        {
+                            title: "거래소 대주주 지분 제한, 업계와 이견 지속",
+                            link: "https://www.hankyung.com/amp/202601290502O",
+                            summary: "금융위의 거래소 지분 제한 제안에 대해 디지털자산협회(DAXA)가 공식 반대 입장을 표명했다."
+                        }
+                    ]
+                }
+            },
+
+            // 2026년 1월 30일
+            '2026-01-30': {
+                exists: true,
+                data: {
+                    greeting: "안녕하세요! 👋",
+                    greetingSub: "토큰화 주식 시장이 1년 만에 2,800% 폭발적 성장을 기록했습니다.",
+                    summary: [
+                        { text: "<strong>토큰화 주식</strong>, 1년간 2,878% 성장하여 약 9.63억 달러 규모 도달" },
+                        { text: "<strong>Ondo Global Markets</strong>, 토큰화 주식 시장의 절반 이상 점유" },
+                        { text: "<strong>이더리움</strong>, 토큰화 주식 주요 결제 레이어로 자리매김" },
+                        { text: "<strong>솔라나</strong>, 비용 효율적 대안으로 부상 중" },
+                        { text: "<strong>기관 인프라</strong> 개선이 성장 핵심 동력으로 작용" }
+                    ],
+                    sections: [
+                        {
+                            number: 1,
+                            title: "토큰화 주식 시장 폭발적 성장",
+                            news: [
+                                {
+                                    title: "토큰화 주식 시장, 1년 만에 2,800% 폭발적 성장",
+                                    link: "https://www.coindesk.com/business/2026/01/30/the-market-for-tokenized-equities-has-exploded-by-almost-3-000-in-a-single-year",
+                                    detail: "Sentora와 DL Research 보고서에 따르면 토큰화 주식 시장가치가 2026년 1월 기준 약 9.63억 달러에 도달했다. 이는 1년 전 3,200만 달러에서 2,878% 성장한 수치다. 이는 블록체인 기반 전통 금융자산 접근에 대한 수요 증가를 반영한다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                },
+                                {
+                                    title: "Ondo Global Markets, 시장의 절반 이상 점유",
+                                    link: "https://www.coindesk.com/business/2026/01/30/the-market-for-tokenized-equities-has-exploded-by-almost-3-000-in-a-single-year",
+                                    detail: "시장 집중도가 매우 높은 상황이다. Ondo Global Markets가 토큰화 주식 가치의 절반 이상을 차지하며, xStocks와 Securitize가 나머지 대부분을 점유하고 있다. 이는 시장의 초기 단계 특성과 규제된 발행 프레임워크의 중요성을 보여준다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                }
+                            ]
+                        },
+                        {
+                            number: 2,
+                            title: "인프라 및 플랫폼 동향",
+                            news: [
+                                {
+                                    title: "이더리움, 토큰화 주식 주요 결제 레이어 유지",
+                                    link: "https://www.coindesk.com/business/2026/01/30/the-market-for-tokenized-equities-has-exploded-by-almost-3-000-in-a-single-year",
+                                    detail: "이더리움이 토큰화 주식의 주요 결제 레이어로 남아 있으나, 솔라나 등 다른 체인들도 비용 효율적 대안으로 부상하고 있다. 기관 레일의 개선이 성장의 핵심 동력으로 작용했다.",
+                                    tag: "기술",
+                                    tagClass: "tag-tech"
+                                }
+                            ],
+                            reference: {
+                                title: "Reference",
+                                links: [
+                                    { name: "CoinDesk", url: "https://www.coindesk.com/" }
+                                ]
+                            }
+                        }
+                    ],
+                    otherNews: []
+                }
+            },
+
+            // 2026년 1월 31일
+            '2026-01-31': {
+                exists: true,
+                data: {
+                    greeting: "안녕하세요! 👋",
+                    greetingSub: "XRP Ledger가 토큰화 RWA 가치 기준 세계 4위 블록체인으로 부상했습니다.",
+                    summary: [
+                        { text: "<strong>XRP Ledger</strong>, 토큰화 RWA 14억 달러로 세계 4위 등극" },
+                        { text: "<strong>XRPL</strong>, 한 달간 266% 급등으로 이더리움·폴리곤 추월" },
+                        { text: "<strong>ARK Invest</strong>, 2025년 말 온체인 RWA 약 190억 달러 분석" },
+                        { text: "<strong>토큰화 금</strong>, 35억 달러로 상품 토큰화 주도" },
+                        { text: "<strong>2026년 전망</strong>: 토큰화 머니(스테이블코인+예금)가 다음 성장 동력" }
+                    ],
+                    sections: [
+                        {
+                            number: 1,
+                            title: "XRP Ledger의 부상",
+                            news: [
+                                {
+                                    title: "XRP Ledger, 토큰화 RWA 가치 기준 세계 4위 등극",
+                                    link: "https://thecryptobasic.com/2026/01/31/xrp-becomes-4th-largest-chain-by-represented-tokenized-rwa-beating-ethereum/",
+                                    detail: "XRP Ledger가 토큰화 RWA 가치 기준으로 이더리움과 폴리곤을 제치고 세계 4위 블록체인이 됐다. XRPL의 토큰화 RWA는 14억 달러로, 지난 한 달간 266% 급등했다. 이더리움은 2억 860만 달러로 30% 하락해 9위를 기록했다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                },
+                                {
+                                    title: "JMWH 토큰, XRPL의 RWA 성장 견인",
+                                    link: "https://thecryptobasic.com/2026/01/31/xrp-becomes-4th-largest-chain-by-represented-tokenized-rwa-beating-ethereum/",
+                                    detail: "RWA.xyz가 XRPL의 토큰화 가치를 업데이트하면서 Justoken 플랫폼의 JMWH(에너지 기반 상품 토큰) 8억 6,100만 달러가 반영됐다. JMWH는 실제 에너지 기업이 뒷받침하는 토큰화 에너지 자산이다.",
+                                    tag: "기술",
+                                    tagClass: "tag-tech"
+                                }
+                            ]
+                        },
+                        {
+                            number: 2,
+                            title: "ARK Invest RWA 분석",
+                            news: [
+                                {
+                                    title: "ARK Invest: 토큰화 상품, 특히 금이 가장 빠르게 성장",
+                                    link: "https://coindoo.com/tokenized-money-set-to-unlock-the-next-rwa-growth-phase/",
+                                    detail: "ARK Invest 연구에 따르면 2025년 말 온체인 RWA 총 가치는 약 190억 달러다. 가장 빠른 성장은 토큰화 상품, 특히 금에서 나타났다. 토큰화 상품은 분기 대비 60% 이상 성장해 약 35억 달러에 도달했다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                },
+                                {
+                                    title: "토큰화 머니가 다음 RWA 성장 단계 견인 전망",
+                                    link: "https://coindoo.com/tokenized-money-set-to-unlock-the-next-rwa-growth-phase/",
+                                    detail: "ARK Invest는 RWA의 다음 주요 성장 동력으로 스테이블코인과 토큰화 은행 예금을 포함한 '토큰화 머니'를 지목했다. 이를 통해 원자적 결제와 완전한 온체인 시장이 가능해져, 자산을 온체인에 올리는 것에서 전체 금융시장을 온체인에서 운영하는 단계로 전환될 것으로 전망했다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                }
+                            ],
+                            reference: {
+                                title: "Reference",
+                                links: [
+                                    { name: "The Crypto Basic", url: "https://thecryptobasic.com/" },
+                                    { name: "Coindoo", url: "https://coindoo.com/" }
+                                ]
+                            }
+                        }
+                    ],
+                    otherNews: [
+                        {
+                            title: "토큰화 미국 국채, 온체인 금융의 핵심 기반 유지",
+                            link: "https://coindoo.com/tokenized-money-set-to-unlock-the-next-rwa-growth-phase/",
+                            summary: "토큰화 미국 국채는 낮은 위험, 명확한 수익, 일일 유동성, 강력한 법적 프레임워크로 RWA 생태계의 앵커 역할을 계속하고 있다."
+                        },
+                        {
+                            title: "기관 대안 펀드, 조용히 꾸준한 성장세",
+                            link: "https://coindoo.com/tokenized-money-set-to-unlock-the-next-rwa-growth-phase/",
+                            summary: "기관 대안 펀드도 블록체인 레일을 활용한 결제, 보고, 운영 효율성 개선으로 꾸준히 성장하고 있다."
+                        }
+                    ]
+                }
+            },
+
+            // 2026년 2월 2일
+            '2026-02-02': {
+                exists: true,
+                data: {
+                    greeting: "안녕하세요! 👋",
+                    greetingSub: "오늘의 RWA/토큰화 시장 주요 뉴스를 정리해 드립니다.<br>실물자산 토큰화 시장이 본격적인 제도권 진입을 앞두고 있습니다.",
+                    summary: [
+                        { text: "<strong>SEC 의장 Atkins</strong>, 12.5조 달러 401(k) 시장에 암호화폐 접근 허용 시사 및 토큰화 주식 가이던스 발표" },
+                        { text: "<strong>Chainlink</strong>, 24/5 미국 주식·ETF 온체인 데이터 피드 출시로 80조 달러 시장 접근 가능" },
+                        { text: "<strong>OSL 그룹</strong>, 스테이블코인·결제 사업 확장을 위해 2억 달러 자금 조달 완료" },
+                        { text: "<strong>신한금융-씨티그룹</strong>, 예금토큰 등 디지털 자산 협력 강화 논의 및 국경 간 결제 인프라 구축 전략 공유" },
+                        { text: "<strong>BTCC 거래소</strong>, 토큰화 귀금속 일일 거래량 3억 170만 달러 기록 (은 81% 점유)" }
+                    ],
+                    sections: [
+                        {
+                            number: 1,
+                            title: "주요 시장 뉴스 및 기업 동향",
+                            news: [
+                                {
+                                    title: "OSL 그룹, 스테이블코인 및 결제 확장을 위해 2억 달러 자금 조달",
+                                    link: "https://www.prnewswire.com/apac/news-releases/osl-group-announces-us200-million-equity-financing-to-accelerate-global-stablecoin-and-payment-expansion-302673633.html",
+                                    detail: "아시아 최대 스테이블코인 거래 및 결제 플랫폼 OSL 그룹이 2억 달러(약 1.56조 원)의 자금 조달을 완료했다. 이번 자금은 전략적 인수, 글로벌 사업 확장, 기술 인프라 개발에 투자될 예정이며, 2025년 7월 3억 달러 조달에 이은 연속적인 대규모 펀딩이다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                },
+                                {
+                                    title: "BTCC 거래소 토큰화 귀금속 거래, 일일 3억 170만 달러 사상 최고치 기록",
+                                    link: "https://www.globenewswire.com/news-release/2026/01/30/3229556/0/en/BTCC-Exchange-s-Tokenized-Precious-Metals-Hit-Record-301M-Daily-Volume-as-Silver-Surges-Amid-Global-Uncertainty.html",
+                                    detail: "BTCC 거래소의 토큰화 귀금속 선물 거래량이 1월 27일 3억 170만 달러로 사상 최고치를 기록했다. 은(SILVERUSDT)이 2억 4,500만 달러로 전체의 81%를 차지했으며, 금 관련 토큰은 5,670만 달러를 기록했다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                },
+                                {
+                                    title: "테더, 2025년 매출 100억 달러 돌파 및 준비금이 부채 초과",
+                                    link: "https://eand.co/tether-revenue-tops-10b-in-2025-as-reserves-surpass-liabilities",
+                                    detail: "세계 최대 스테이블코인 발행사 테더가 2025년 연간 매출 100억 달러를 기록했으며, 준비금이 부채를 초과하는 재무 건전성을 달성했다.",
+                                    tag: "글로벌",
+                                    tagClass: "tag-global"
+                                }
+                            ]
+                        },
+                        {
+                            number: 2,
+                            title: "제도 및 규제 변화",
+                            news: [
+                                {
+                                    title: "SEC 의장 Atkins, 401(k) 암호화폐 접근 허용 시사… 토큰화 주식은 발행사 승인 필요",
+                                    link: "https://finance.yahoo.com/news/sec-chair-atkins-says-time-110119166.html",
+                                    detail: "SEC 의장 Paul Atkins가 12.5조 달러 규모의 401(k) 퇴직연금에 암호화폐 포함이 적절한 시점이라고 밝혔다. 동시에 합성 토큰화 주식에 대한 새로운 가이던스를 발표해, 발행사 승인 없이 만들어진 토큰화 주식은 실제 주식 소유권을 제공하지 않는다고 명확히 구분했다.",
+                                    tag: "규제",
+                                    tagClass: "tag-regulation"
+                                },
+                                {
+                                    title: "SEC, 토큰화 증권에 대한 공식 가이던스 발표",
+                                    link: "https://www.sec.gov/newsroom/speeches-statements/corp-fin-statement-tokenized-securities-012826",
+                                    detail: "SEC 기업금융부, 투자관리부, 거래시장부가 공동으로 토큰화 증권에 대한 가이던스를 발표했다. 발행사가 직접 블록체인을 주주명부에 통합하는 '발행사 후원 토큰화'와 제3자가 만드는 '합성 토큰화'를 명확히 구분했다.",
+                                    tag: "규제",
+                                    tagClass: "tag-regulation"
+                                }
+                            ]
+                        },
+                        {
+                            number: 3,
+                            title: "기술 및 플랫폼 확장",
+                            news: [
+                                {
+                                    title: "Chainlink, 24/5 미국 주식 및 ETF 온체인 데이터 피드 출시",
+                                    link: "https://coinmarketcap.com/academy/article/chainlink-launches-245-us-stock-data-feeds",
+                                    detail: "Chainlink가 Data Streams를 확장해 주 5일 24시간 미국 주식 및 ETF 데이터를 온체인에서 제공한다. 40개 이상의 블록체인에서 80조 달러 규모의 미국 주식 시장에 접근 가능해졌다.",
+                                    tag: "기술",
+                                    tagClass: "tag-tech"
+                                }
+                            ],
+                            reference: {
+                                title: "Reference",
+                                links: [
+                                    { name: "RWA.xyz News", url: "https://app.rwa.xyz/news" }
+                                ]
+                            }
+                        },
+                        {
+                            number: 4,
+                            title: "국내 주요 RWA 뉴스",
+                            news: [
+                                {
+                                    title: "신한금융-씨티그룹, 디지털 자산 및 글로벌 금융 협력 강화",
+                                    link: "https://www.koreaherald.com/article/10667135",
+                                    detail: "신한금융그룹 진옥동 회장이 씨티그룹 경영진과 면담을 갖고 예금토큰 등 디지털 자산 기반 사업과 국경 간 통화 결제 인프라 구축 전략에 대해 논의했다.",
+                                    tag: "국내",
+                                    tagClass: "tag-korea"
+                                },
+                                {
+                                    title: "신한투자증권, 이더퓨즈와 한국 국채 기반 스테이블본드 발행 협력",
+                                    link: "https://www.blockmedia.co.kr/archives/1034449",
+                                    detail: "신한투자증권이 글로벌 RWA 플랫폼 이더퓨즈(Etherfuse)와 협력해 한국 국채를 기초자산으로 한 스테이블본드 발행을 지원한다.",
+                                    tag: "국내",
+                                    tagClass: "tag-korea"
+                                }
+                            ],
+                            reference: {
+                                title: "Reference",
+                                links: [
+                                    { name: "Coinness", url: "https://coinness.com/news" }
+                                ]
+                            }
+                        }
+                    ],
+                    otherNews: [
+                        {
+                            title: "RLUSD 증명 강화로 기관 신뢰도 상승, 유동성 확대",
+                            link: "https://news.bitcoin.com/rlusd-attestation-strengthens-institutional-confidence-as-liquidity-venues-expand/",
+                            summary: "리플의 스테이블코인 RLUSD가 공식 증명을 통해 기관 투자자 신뢰를 강화하고 유동성 확보처를 확대하고 있다."
+                        },
+                        {
+                            title: "Jupiter, Jupiter Global로 온체인 실물 결제 기능 출시",
+                            link: "https://coinedition.com/jupiter-launches-on-chain-real-world-payment-functionality-with-jupiter-global/",
+                            summary: "솔라나 기반 DEX 애그리게이터 Jupiter가 실물 결제 기능인 Jupiter Global을 출시했다."
+                        },
+                        {
+                            title: "아부다비 기업, UAE 최초 규제 준수 달러 스테이블코인 USDU 출시",
+                            link: "https://www.crypto-reporter.com/news/abu-dhabi-firm-rolls-out-uaes-first-regulated-dollar-stablecoin-121660/",
+                            summary: "아부다비 기반 Universal Digital이 UAE 중앙은행 규정에 따라 등록된 최초의 달러 스테이블코인 USDU를 출시했다."
+                        }
+                    ]
+                }
+            }
+        };
+
+        let currentYear = 2026;
+        let currentMonth = 2;
+        let selectedDate = '2026-02-02';
+
+        function updateUTCTime() {
+            const now = new Date();
+            const utcTime = now.toUTCString().split(' ')[4];
+            document.getElementById('utcTime').textContent = `UTC+0 ${utcTime}`;
+        }
+
+        setInterval(updateUTCTime, 1000);
+        updateUTCTime();
+
+        function generateCalendar() {
+            const calendarDays = document.getElementById('calendarDays');
+            const calendarTitle = document.getElementById('calendarTitle');
+            
+            calendarTitle.textContent = `${currentYear}년 ${currentMonth}월`;
+            
+            const firstDay = new Date(currentYear, currentMonth - 1, 1);
+            const lastDay = new Date(currentYear, currentMonth, 0);
+            const startingDay = firstDay.getDay();
+            const totalDays = lastDay.getDate();
+            const prevLastDay = new Date(currentYear, currentMonth - 1, 0).getDate();
+            
+            const today = new Date();
+            const todayStr = `${today.getUTCFullYear()}-${String(today.getUTCMonth() + 1).padStart(2, '0')}-${String(today.getUTCDate()).padStart(2, '0')}`;
+            
+            let html = '';
+            
+            for (let i = startingDay - 1; i >= 0; i--) {
+                const day = prevLastDay - i;
+                html += `<div class="calendar-day other-month">${day}</div>`;
+            }
+            
+            for (let day = 1; day <= totalDays; day++) {
+                const dateStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayOfWeek = new Date(currentYear, currentMonth - 1, day).getDay();
+                
+                let classes = ['calendar-day'];
+                
+                if (dayOfWeek === 0) classes.push('sunday');
+                if (dayOfWeek === 6) classes.push('saturday');
+                if (dateStr === todayStr) classes.push('today');
+                if (dateStr === selectedDate) classes.push('selected');
+                if (newsDatabase[dateStr]?.exists) classes.push('has-news');
+                
+                const onclick = newsDatabase[dateStr]?.exists ? `onclick="selectDate('${dateStr}')"` : '';
+                
+                html += `<div class="${classes.join(' ')}" ${onclick}>${day}</div>`;
+            }
+            
+            const remainingDays = 42 - (startingDay + totalDays);
+            for (let day = 1; day <= remainingDays; day++) {
+                html += `<div class="calendar-day other-month">${day}</div>`;
+            }
+            
+            calendarDays.innerHTML = html;
+        }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 12) {
+                currentMonth = 1;
+                currentYear++;
+            } else if (currentMonth < 1) {
+                currentMonth = 12;
+                currentYear--;
+            }
+            generateCalendar();
+        }
+
+        function selectDate(dateStr) {
+            selectedDate = dateStr;
+            generateCalendar();
+            loadNews(dateStr);
+        }
+
+        function goToToday() {
+            const today = new Date();
+            currentYear = today.getUTCFullYear();
+            currentMonth = today.getUTCMonth() + 1;
+            const todayStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(today.getUTCDate()).padStart(2, '0')}`;
+            
+            if (newsDatabase[todayStr]?.exists) {
+                selectedDate = todayStr;
+                loadNews(todayStr);
+            }
+            generateCalendar();
+        }
+
+        function loadNews(dateStr) {
+            const newsContent = document.getElementById('newsContent');
+            const newsData = newsDatabase[dateStr];
+            
+            if (!newsData || !newsData.exists) {
+                const [year, month, day] = dateStr.split('-');
+                const date = new Date(year, month - 1, day);
+                const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+                
+                newsContent.innerHTML = `
+                    <div class="news-date-header">
+                        <h2 class="news-date">${year}년 ${parseInt(month)}월 ${parseInt(day)}일</h2>
+                        <span class="news-day">${dayNames[date.getDay()]}요일</span>
+                    </div>
+                    <div class="no-news">
+                        <div class="no-news-icon">📭</div>
+                        <p class="no-news-text">해당 날짜의 뉴스가 없습니다</p>
+                        <p class="no-news-sub">뉴스가 있는 날짜는 캘린더에 초록색 점으로 표시됩니다</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const data = newsData.data;
+            const [year, month, day] = dateStr.split('-');
+            const date = new Date(year, month - 1, day);
+            const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+            
+            let html = `
+                <div class="news-date-header">
+                    <h2 class="news-date">${year}년 ${parseInt(month)}월 ${parseInt(day)}일</h2>
+                    <span class="news-day">${dayNames[date.getDay()]}요일</span>
+                </div>
+                
+                <section class="hero" style="padding: 40px 0 30px; text-align: left;">
+                    <h1 class="hero-title" style="font-size: 1.8rem;">${data.greeting}</h1>
+                    <p class="hero-sub" style="margin: 0; max-width: 100%;">${data.greetingSub}</p>
+                </section>
+                
+                <section class="summary-section">
+                    <h2 class="section-title">Summary</h2>
+                    <div class="summary-grid">
+                        ${data.summary.map((item, i) => `
+                            <div class="summary-item">
+                                <span class="summary-number">0${i + 1}</span>
+                                <p class="summary-text">${item.text}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+            `;
+            
+            data.sections.forEach(section => {
+                html += `
+                    <section class="news-section">
+                        <div class="news-category">
+                            <span class="category-number">${section.number}</span>
+                            <h3 class="category-title">${section.title}</h3>
+                        </div>
+                        <div class="news-list">
+                            ${section.news.map(news => `
+                                <article class="news-item">
+                                    <h4 class="news-title">
+                                        <a href="${news.link}" target="_blank">${news.title}</a>
+                                    </h4>
+                                    <p class="news-detail">${news.detail}</p>
+                                    <div class="news-meta">
+                                        <span class="news-tag ${news.tagClass}">${news.tag}</span>
+                                    </div>
+                                </article>
+                            `).join('')}
+                        </div>
+                        ${section.reference ? `
+                            <div class="reference">
+                                <p class="reference-title">${section.reference.title}</p>
+                                <div class="reference-links">
+                                    ${section.reference.links.map(link => `
+                                        <a href="${link.url}" class="reference-link" target="_blank">${link.name}</a>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </section>
+                `;
+            });
+            
+            if (data.otherNews && data.otherNews.length > 0) {
+                html += `
+                    <section class="news-section">
+                        <div class="news-category">
+                            <span class="category-number">+</span>
+                            <h3 class="category-title">기타 뉴스</h3>
+                        </div>
+                        <div class="other-news">
+                            <div class="other-news-list">
+                                ${data.otherNews.map(news => `
+                                    <div class="other-news-item">
+                                        <div class="other-news-title">
+                                            <a href="${news.link}" target="_blank">${news.title}</a>
+                                            <p class="other-news-summary">${news.summary}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }
+            
+            newsContent.innerHTML = html;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            generateCalendar();
+            loadNews(selectedDate);
+        });
+    </script>
+</body>
+</html>
